@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NAU Care Connect Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+  <script>tailwind.config={theme:{extend:{fontFamily:{serif:['Lora','Georgia','serif'],sans:['Geist','sans-serif']},colors:{paper:'#f6f4f1',ink:'#141210',sage:{DEFAULT:'#3d6b52',light:'#eaf2ec'},warm:{DEFAULT:'#7b746e',border:'#e4dfd9'}}}}}</script>
+</head>
+<body data-role="faculty" class="bg-paper font-sans font-light antialiased min-h-screen text-ink">
+<nav class="sticky top-0 z-50 border-b border-warm-border bg-paper/80 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 h-[58px] flex items-center justify-between">
+    <a href="../index.html" class="font-serif text-[1.05rem] tracking-tight text-ink no-underline">NAU <span class="text-sage">Care</span> Connect</a>
+    <div class="flex items-center gap-3"><span id="userLabel" class="hidden sm:inline text-[0.82rem] text-warm"></span><button onclick="logout()" class="text-white bg-ink text-[0.82rem] font-normal px-4 py-2 rounded-full hover:bg-sage transition-colors">Logout</button></div>
+  </div>
+</nav>
+<main class="max-w-7xl mx-auto px-5 sm:px-8 py-10">
+  <div class="mb-8">
+    <p class="flex items-center gap-2 text-[0.7rem] font-medium tracking-[0.14em] uppercase text-sage mb-4"><span class="block w-5 h-px bg-sage"></span>Role Based Access</p>
+    <h1 id="roleTitle" class="font-serif font-normal text-3xl sm:text-5xl leading-tight">Dashboard</h1>
+    <p id="roleSubtitle" class="mt-3 text-warm max-w-3xl text-[0.95rem]"></p>
+  </div>
+  <div id="msg" class="hidden"></div>
+
+  <section id="applySection" class="mb-10 bg-white border border-warm-border rounded-2xl p-6 shadow-sm">
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 mb-5">
+      <div>
+        <p class="text-[0.7rem] font-medium tracking-[0.14em] uppercase text-sage mb-2">Apply for Support</p>
+        <h2 class="font-serif text-2xl text-ink">Support Application Form</h2>
+        <p class="text-warm text-[0.9rem] mt-1">Students and faculty can apply for peer support, psychological consultation, self-care guidance, academic/faculty concern, or other help.</p>
+      </div>
+    </div>
+    <form id="supportForm" class="grid md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-[0.78rem] text-warm mb-1">Support Type *</label>
+        <select id="requestCategory" required class="w-full bg-paper border border-warm-border rounded-xl px-4 py-3 text-sm outline-none focus:border-sage">
+          <option value="">Select support type</option>
+          <option value="peer">Peer Support</option>
+          <option value="psychologist">Psychological Consultation</option>
+          <option value="psychiatrist">Psychiatrist Consultation</option>
+          <option value="selfcare">Self-Care Guidance</option>
+          <option value="faculty_concern">Faculty / College Concern</option>
+          <option value="academic_support">Academic Support</option>
+          <option value="other">Other Support</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[0.78rem] text-warm mb-1">Concern Type *</label>
+        <select id="concernType" required class="w-full bg-paper border border-warm-border rounded-xl px-4 py-3 text-sm outline-none focus:border-sage">
+          <option value="general">General Support</option>
+          <option value="stress">Stress / Anxiety</option>
+          <option value="mood">Mood / Emotional Difficulty</option>
+          <option value="relationship">Relationship / Friendship Issue</option>
+          <option value="academic_pressure">Academic Pressure</option>
+          <option value="family">Family Concern</option>
+          <option value="career">Career Confusion</option>
+          <option value="bullying">Bullying / Harassment</option>
+          <option value="emergency">Emergency / High Priority</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[0.78rem] text-warm mb-1">Application Title *</label>
+        <input id="requestTitle" required placeholder="Example: Need peer support for stress" class="w-full bg-paper border border-warm-border rounded-xl px-4 py-3 text-sm outline-none focus:border-sage">
+      </div>
+      <div>
+        <label class="block text-[0.78rem] text-warm mb-1">Urgency Level *</label>
+        <select id="urgencyLevel" required class="w-full bg-paper border border-warm-border rounded-xl px-4 py-3 text-sm outline-none focus:border-sage">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[0.78rem] text-warm mb-1">Preferred Date *</label>
+        <input id="preferredDate" type="date" required class="w-full bg-paper border border-warm-border rounded-xl px-4 py-3 text-sm outline-none focus:border-sage">
+      </div>
+      <div>
+        <label class="block text-[0.78rem] text-warm mb-1">Preferred Time *</label>
+        <input id="preferredTime" type="time" required class="w-full bg-paper border border-warm-border rounded-xl px-4 py-3 text-sm outline-none focus:border-sage">
+      </div>
+      <div>
+        <label class="block text-[0.78rem] text-warm mb-1">Mode *</label>
+        <select id="requestMode" required class="w-full bg-paper border border-warm-border rounded-xl px-4 py-3 text-sm outline-none focus:border-sage">
+          <option value="online">Online</option>
+          <option value="offline">Offline</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[0.78rem] text-warm mb-1">Requested For</label>
+        <select id="requestedFor" class="w-full bg-paper border border-warm-border rounded-xl px-4 py-3 text-sm outline-none focus:border-sage">
+          <option value="self">Myself</option>
+          <option value="student">A Student</option>
+          <option value="class_group">Class / Group Concern</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-[0.78rem] text-warm mb-1">Describe the concern *</label>
+        <textarea id="requestDescription" required rows="5" placeholder="Write the concern clearly. This will be visible to authorized admin/support roles only." class="w-full bg-paper border border-warm-border rounded-xl px-4 py-3 text-sm outline-none focus:border-sage resize-none"></textarea>
+      </div>
+      <div class="md:col-span-2 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <p class="text-[0.78rem] text-warm">After submission, admin/support team can approve, hold, reject, assign, schedule, or complete the application.</p>
+        <button type="submit" class="px-6 py-3 rounded-full bg-sage text-white text-sm hover:bg-ink transition-colors">Submit Application</button>
+      </div>
+    </form>
+  </section>
+  <section class="mb-10"><h2 class="font-serif text-2xl mb-4">KPIs & Overview</h2><div id="kpiGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div></section>
+  <section class="mb-10"><h2 class="font-serif text-2xl mb-4">Applications / Requests</h2><div id="requestsList" class="grid gap-4"></div></section>
+  <section class="mb-10"><h2 class="font-serif text-2xl mb-4">Role-Based User Data</h2><div id="usersPanel"></div></section>
+  <section class="grid lg:grid-cols-2 gap-6 mb-10"><div><h2 class="font-serif text-2xl mb-4">Appointments</h2><div id="appointmentsPanel" class="grid gap-3"></div></div><div><h2 class="font-serif text-2xl mb-4">Session Notes</h2><div id="notesPanel" class="grid gap-3"></div></div></section>
+  <section class="mb-10 bg-white border border-warm-border rounded-2xl p-5"><h2 class="font-serif text-2xl mb-3">Permissions</h2><div id="permissionsPanel" class="flex flex-wrap gap-2"></div></section>
+</main>
+<footer class="border-t border-warm-border"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-5 text-center text-[0.75rem] text-warm">© 2026 NAU Care Connect · Role-Based Dashboard System</div></footer>
+<script src="../assets/js/config.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/role-dashboard.js"></script>
+</body>
+</html>
