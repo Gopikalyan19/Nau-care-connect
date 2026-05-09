@@ -96,3 +96,4 @@ notify pgrst, 'reload schema';
 ```
 
 This version also auto-repairs the profile link on login when the profile email matches the authenticated email.
+"# Nau-care-connect" 
