@@ -22,7 +22,7 @@ async function getRequestList({ role, userId, limit = 100 }) {
   let query = supabase.from('support_requests').select(requestSelect).order('created_at', { ascending: false }).limit(limit);
 
   if (role === 'student' || role === 'member') query = query.eq('user_id', userId);
-  if (role === 'faculty') query = query.in('status', ['submitted', 'approved', 'assigned', 'scheduled', 'on_hold']);
+  if (role === 'faculty') query = query.eq('user_id', userId);
   if (role === 'peer') query = query.or(`assigned_to.eq.${userId},category.eq.peer`).in('status', ['submitted','approved','on_hold','assigned','scheduled','completed']);
   if (role === 'selfcare') query = query.or(`assigned_to.eq.${userId},category.eq.selfcare`).in('status', ['submitted','approved','on_hold','assigned','scheduled','completed']);
   if (role === 'psychologist') query = query.or(`assigned_to.eq.${userId},category.eq.psychologist`).in('status', ['submitted','approved','on_hold','assigned','scheduled','completed']);
@@ -53,13 +53,17 @@ async function getDashboardSummary(role, userId) {
     return { totalUsers, students, faculty, peers, totalRequests, pending, approved, assigned, onHold, rejected, completed, highUrgency, feedbackCount };
   }
 
-  const ownFilter = (q) => (role === 'student' || role === 'member' ? q.eq('user_id', userId) : q.eq('assigned_to', userId));
+  const ownFilter = (q) => {
+    if (role === 'student' || role === 'member') return q.eq('user_id', userId);
+    if (role === 'faculty') return q.eq('user_id', userId);
+    return q.eq('assigned_to', userId);
+  };
   const [myRequests, active, completed, highUrgency, appointments] = await Promise.all([
     count('support_requests', ownFilter),
     count('support_requests', q => ownFilter(q).in('status', ['submitted', 'approved', 'assigned', 'scheduled', 'on_hold'])),
     count('support_requests', q => ownFilter(q).in('status', ['completed', 'closed'])),
     count('support_requests', q => ownFilter(q).eq('urgency_level', 'high')),
-    count('appointments', q => role === 'student' || role === 'member' ? q.eq('user_id', userId) : q.eq('assigned_to', userId)),
+    count('appointments', q => ['student', 'member', 'faculty'].includes(role) ? q.eq('user_id', userId) : q.eq('assigned_to', userId)),
   ]);
   return { myRequests, active, completed, highUrgency, appointments };
 }
@@ -93,8 +97,8 @@ export const getRoleDashboard = async (req, res) => {
       const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(500);
       if (error) throw error;
       users = data || [];
-      roleUsers = users.filter(u => ['peer', 'selfcare', 'psychologist', 'psychiatrist', 'faculty'].includes(u.role));
-    } else if (['peer', 'selfcare', 'psychologist', 'psychiatrist', 'faculty'].includes(role)) {
+      roleUsers = users.filter(u => ['peer', 'selfcare', 'psychologist', 'psychiatrist'].includes(u.role));
+    } else if (['peer', 'selfcare', 'psychologist', 'psychiatrist'].includes(role)) {
       const { data, error } = await supabase.from('profiles').select('id,full_name,email,phone,role,college,department,college_id,faculty_id,city,state,status,created_at').in('role', ['student', 'member']).order('created_at', { ascending: false }).limit(300);
       if (error) throw error;
       users = data || [];
@@ -125,7 +129,7 @@ function getPermissions(role) {
     selfcare: ['view_selfcare_requests', 'approve_selfcare', 'hold_selfcare', 'reject_selfcare', 'assign_plans'],
     psychologist: ['view_psychologist_requests', 'approve_psychologist', 'hold_psychologist', 'reject_psychologist', 'add_notes'],
     psychiatrist: ['view_psychiatrist_requests', 'approve_psychiatrist', 'hold_psychiatrist', 'reject_psychiatrist', 'add_notes'],
-    faculty: ['view_student_requests', 'hold_request', 'escalate_request'],
+    faculty: ['create_request', 'view_own_requests', 'view_resources', 'submit_feedback', 'book_support'],
     student: ['create_request', 'view_own_requests', 'view_resources', 'submit_feedback'],
     member: ['create_request', 'view_own_requests', 'view_resources', 'submit_feedback'],
   };
@@ -144,9 +148,9 @@ export const changeRequestStatus = async (req, res) => {
     if (findError || !existing) return res.status(404).json({ success: false, message: 'Request not found.' });
 
     const ownsCategory = existing.assigned_to === req.user.id || existing.category === role;
-    const allowedPrivileged = ['admin', 'peer', 'selfcare', 'psychologist', 'psychiatrist', 'faculty'];
+    const allowedPrivileged = ['admin', 'peer', 'selfcare', 'psychologist', 'psychiatrist'];
     if (!allowedPrivileged.includes(role)) return res.status(403).json({ success: false, message: 'You cannot update request status.' });
-    if (role !== 'admin' && role !== 'faculty' && !ownsCategory) return res.status(403).json({ success: false, message: 'You can update only your role/category requests.' });
+    if (role !== 'admin' && !ownsCategory) return res.status(403).json({ success: false, message: 'You can update only your role/category requests.' });
 
     const update = { status, admin_remarks, last_action_by: req.user.id, last_action_at: new Date().toISOString() };
     if (status === 'approved' && !existing.assigned_to && ['peer', 'selfcare', 'psychologist', 'psychiatrist'].includes(role)) update.assigned_to = req.user.id;

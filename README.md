@@ -1,99 +1,113 @@
-# NAU Care Connect — Role-Based Dashboard Version
+# NAU Care Connect — Full Functional Role-Based Dashboard
 
-This version includes working role-based dashboards and backend controls for:
+This is the cleaned final ZIP version of NAU Care Connect with responsive frontend pages, Node.js backend APIs, Supabase database schema, role-based dashboards, authentication, request tracking, assignment, appointments, resources, feedback, and admin controls.
+
+## Included Roles
 
 - Admin
-- Peer Supporter
-- Faculty
 - Student / Member
-- Selfcare / Psychologist / Psychiatrist specialist roles
+- Faculty
+- Peer Supporter
+- Selfcare Specialist
+- Psychologist
+- Psychiatrist
 
-## Important Setup
+## Core Features
 
-1. Open Supabase Dashboard.
-2. Go to SQL Editor.
-3. Run `database/schema.sql` fully.
-4. Add your backend secrets in `backend/.env` using `backend/.env.example`.
-5. Start backend:
+- Responsive Tailwind CSS frontend
+- Login and registration
+- Role-based dashboard redirect
+- JWT authentication
+- Protected API routes
+- Role-based access control
+- Student/member support request submission
+- Admin request approval, hold, reject, assignment, completion
+- Specialist/peer/faculty dashboards
+- User status management
+- Appointment management
+- Session notes support
+- Self-care plans support
+- Resources section
+- Feedback table support
+- Supabase PostgreSQL schema
+- Clean packaging without `node_modules`
+
+## Setup Steps
+
+### 1. Database
+
+Open Supabase SQL Editor and run:
+
+```sql
+-- database/schema.sql
+```
+
+Use `database/full_reset_schema.sql` only when you intentionally want to reset everything.
+
+### 2. Backend
 
 ```bash
 cd backend
 npm install
-npm start
+cp .env.example .env
+npm run dev
 ```
 
-6. Open frontend using Live Server or any static server.
+Fill your real values in `backend/.env`:
+
+```env
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+JWT_SECRET=
+FRONTEND_URL=http://127.0.0.1:5500
+```
+
+### 3. Frontend
+
+Open `frontend/index.html` using VS Code Live Server or any static server.
+
+For local testing, default backend API is:
+
+```txt
+http://localhost:5000/api
+```
+
+To change it, edit:
+
+```txt
+frontend/assets/js/config.js
+```
 
 ## Dashboard URLs
 
 - Admin: `frontend/dashboard/admin.html`
-- Peer Supporter: `frontend/dashboard/peer.html`
-- Faculty: `frontend/dashboard/faculty.html`
 - Student: `frontend/dashboard/student.html`
-- Specialist roles: `frontend/dashboard/specialist.html`
+- Member: `frontend/dashboard/user.html`
+- Faculty: `frontend/dashboard/faculty.html`
+- Peer: `frontend/dashboard/peer.html`
+- Specialist: `frontend/dashboard/specialist.html`
 
-Login automatically redirects users to the correct dashboard based on role.
+Login redirects users automatically based on role.
 
-## Included Features
+## Protected Role Registration
 
-### Admin Dashboard
+The following roles should not be open to public registration unless the email is approved:
 
-- Total users KPI
-- Students, faculty, peer supporters KPI
-- Total requests KPI
-- Pending, approved, hold, rejected, completed KPI
-- High urgency requests KPI
-- Feedback count KPI
-- View all users
-- Activate, deactivate, or block users
-- View all applications/support requests
-- Approve, hold, reject, complete requests
-- Assign requests to peer/faculty/specialist users
+- admin
+- peer
+- selfcare
+- psychologist
+- psychiatrist
 
-### Peer Supporter Dashboard
+You can approve emails in either:
 
-- View peer-support applications
-- View assigned cases
-- Approve peer requests
-- Hold peer requests
-- Reject peer requests
-- Complete assigned requests
-- View limited student data required for support
-- View session notes related to visible requests only
+1. `role_access_emails` table, or
+2. `.env` variables such as `ALLOWED_ADMIN_EMAILS`, `ALLOWED_PEER_EMAILS`, etc.
 
-### Faculty Dashboard
+## Important Security Note
 
-- View student wellbeing applications
-- View student role-based data with limited access
-- Hold or escalate/manage visible requests
-- View appointments and related records
+Do not upload real `.env` files or Supabase service role keys to GitHub. This final ZIP contains only placeholders.
 
-### Student Dashboard
+## Validation
 
-- View own requests
-- View own appointments
-- View visible session notes
-- View resources
-- Track request status
-
-## Protected Roles
-
-Admin, peer, selfcare, psychologist, and psychiatrist registrations are restricted by approved email list in the `role_access_emails` table or backend `.env` allowed email variables.
-
-
-## Fix: Profile not found after login
-If an older user can login but sees `Profile not found. Please contact admin.`, run:
-
-```sql
--- database/repair_existing_profiles.sql
-update public.profiles p
-set auth_user_id = u.id
-from auth.users u
-where lower(p.email) = lower(u.email)
-  and (p.auth_user_id is null or p.auth_user_id <> u.id);
-
-notify pgrst, 'reload schema';
-```
-
-This version also auto-repairs the profile link on login when the profile email matches the authenticated email.
-"# Nau-care-connect" 
+Backend JavaScript files were syntax-checked with Node. Frontend JS files were also syntax-checked.

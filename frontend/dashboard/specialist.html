@@ -2,33 +2,94 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>NAU Care Connect Dashboard</title>
+  <title>Specialist Dashboard — NAU Care Connect</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
-  <script>tailwind.config={theme:{extend:{fontFamily:{serif:['Lora','Georgia','serif'],sans:['Geist','sans-serif']},colors:{paper:'#f6f4f1',ink:'#141210',sage:{DEFAULT:'#3d6b52',light:'#eaf2ec'},warm:{DEFAULT:'#7b746e',border:'#e4dfd9'}}}}}</script>
+  <script>tailwind.config={theme:{extend:{fontFamily:{serif:['Lora','Georgia','serif'],sans:['Geist','sans-serif']},colors:{paper:'#f6f4f1',ink:'#141210',sage:{DEFAULT:'#3d6b52',light:'#eaf2ec',muted:'#6a9478'},warm:{DEFAULT:'#7b746e',border:'#e4dfd9'}}}}}</script>
 </head>
 <body data-role="any" class="bg-paper font-sans font-light antialiased min-h-screen text-ink">
+
 <nav class="sticky top-0 z-50 border-b border-warm-border bg-paper/80 backdrop-blur-md">
   <div class="max-w-7xl mx-auto px-5 sm:px-8 h-[58px] flex items-center justify-between">
     <a href="../index.html" class="font-serif text-[1.05rem] tracking-tight text-ink no-underline">NAU <span class="text-sage">Care</span> Connect</a>
-    <div class="flex items-center gap-3"><span id="userLabel" class="hidden sm:inline text-[0.82rem] text-warm"></span><button onclick="logout()" class="text-white bg-ink text-[0.82rem] font-normal px-4 py-2 rounded-full hover:bg-sage transition-colors">Logout</button></div>
+    <div class="flex items-center gap-3">
+      <span id="userLabel" class="hidden sm:inline text-[0.82rem] text-warm"></span>
+      <button onclick="logout()" class="text-white bg-ink text-[0.82rem] font-normal px-4 py-2 rounded-full hover:bg-sage transition-colors">Logout</button>
+    </div>
   </div>
 </nav>
+
 <main class="max-w-7xl mx-auto px-5 sm:px-8 py-10">
+
+  <!-- Header -->
   <div class="mb-8">
-    <p class="flex items-center gap-2 text-[0.7rem] font-medium tracking-[0.14em] uppercase text-sage mb-4"><span class="block w-5 h-px bg-sage"></span>Role Based Access</p>
-    <h1 id="roleTitle" class="font-serif font-normal text-3xl sm:text-5xl leading-tight">Dashboard</h1>
+    <p class="flex items-center gap-2 text-[0.7rem] font-medium tracking-[0.14em] uppercase text-sage mb-4"><span class="block w-5 h-px bg-sage"></span>Specialist Access</p>
+    <h1 id="roleTitle" class="font-serif font-normal text-3xl sm:text-5xl leading-tight">Specialist Dashboard</h1>
     <p id="roleSubtitle" class="mt-3 text-warm max-w-3xl text-[0.95rem]"></p>
   </div>
-  <div id="msg" class="hidden"></div>
-  <section class="mb-10"><h2 class="font-serif text-2xl mb-4">KPIs & Overview</h2><div id="kpiGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div></section>
-  <section class="mb-10"><h2 class="font-serif text-2xl mb-4">Applications / Requests</h2><div id="requestsList" class="grid gap-4"></div></section>
-  <section class="mb-10"><h2 class="font-serif text-2xl mb-4">Role-Based User Data</h2><div id="usersPanel"></div></section>
-  <section class="grid lg:grid-cols-2 gap-6 mb-10"><div><h2 class="font-serif text-2xl mb-4">Appointments</h2><div id="appointmentsPanel" class="grid gap-3"></div></div><div><h2 class="font-serif text-2xl mb-4">Session Notes</h2><div id="notesPanel" class="grid gap-3"></div></div></section>
-  <section class="mb-10 bg-white border border-warm-border rounded-2xl p-5"><h2 class="font-serif text-2xl mb-3">Permissions</h2><div id="permissionsPanel" class="flex flex-wrap gap-2"></div></section>
+
+  <div id="dashboardLoader" class="hidden flex items-center gap-3 mb-6 text-warm text-sm">
+    <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+    Loading dashboard…
+  </div>
+  <div id="msg" class="hidden mb-5"></div>
+
+  <!-- KPIs — specialist's own caseload -->
+  <section class="mb-10">
+    <h2 class="font-serif text-2xl mb-4">My Caseload Overview</h2>
+    <div id="kpiGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+  </section>
+
+  <!-- Consultation Requests — approve / hold / reject / complete / schedule / add note -->
+  <section class="mb-10">
+    <h2 class="font-serif text-2xl mb-4">Consultation Requests</h2>
+    <div id="requestsList" class="grid gap-4"></div>
+  </section>
+
+  <!-- Assigned Clients — view student profiles -->
+  <section class="mb-10">
+    <h2 class="font-serif text-2xl mb-4">Assigned Clients</h2>
+    <div id="usersPanel"></div>
+  </section>
+
+  <!-- Appointments — specialist's scheduled sessions -->
+  <section class="mb-10">
+    <h2 class="font-serif text-2xl mb-4">My Appointments</h2>
+    <div id="appointmentsPanel" class="grid sm:grid-cols-2 gap-3"></div>
+  </section>
+
+  <!-- Session Notes — clinical notes added by this specialist -->
+  <section class="mb-10">
+    <h2 class="font-serif text-2xl mb-4">Clinical Session Notes</h2>
+    <div id="notesPanel" class="grid sm:grid-cols-2 gap-3"></div>
+  </section>
+
+  <!-- Resources — add & share resources with clients -->
+  <section class="mb-10">
+    <div id="resourcesPanel"></div>
+  </section>
+
+  <!-- Specialist Profile -->
+  <section class="mb-10 bg-white border border-warm-border rounded-2xl p-5 shadow-sm">
+    <h2 class="font-serif text-2xl mb-4">My Profile</h2>
+    <div id="profilePanel"></div>
+  </section>
+
+  <!-- Specialist Permissions -->
+  <section class="mb-10 bg-white border border-warm-border rounded-2xl p-5">
+    <h2 class="font-serif text-xl mb-3">My Permissions</h2>
+    <div id="permissionsPanel" class="flex flex-wrap gap-2"></div>
+  </section>
+
 </main>
-<footer class="border-t border-warm-border"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-5 text-center text-[0.75rem] text-warm">© 2026 NAU Care Connect · Role-Based Dashboard System</div></footer>
-<script src="../assets/js/config.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/role-dashboard.js"></script>
+
+<footer class="border-t border-warm-border">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 py-5 text-center text-[0.75rem] text-warm">© 2026 NAU Care Connect · Specialist Dashboard</div>
+</footer>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/role-dashboard.js"></script>
 </body>
 </html>
